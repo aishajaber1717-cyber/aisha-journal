@@ -1,0 +1,117 @@
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // زر عكس اللون
+  var btn = $('.theme-btn');
+  function label() {
+    if (!btn) return;
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-label', dark ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن');
+    $('.theme-txt', btn).textContent = dark ? 'فاتح' : 'داكن';
+  }
+  if (btn) {
+    label();
+    btn.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('aisha-theme', next); } catch (e) {}
+      label();
+    });
+  }
+
+  // ظهور تدريجي بطيء
+  var rv = $$('.rv');
+  if ('IntersectionObserver' in window && rv.length) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    rv.forEach(function (el) { io.observe(el); });
+  } else rv.forEach(function (el) { el.classList.add('in'); });
+
+  // تطبيع عربي (نفس منطق البناء)
+  function norm(s) {
+    return String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
+  }
+
+  // الأرشيف: بحث + تصنيف + ترتيب
+  var list = $('#post-list');
+  if (list) {
+    var cards = $$('.card', list), q = $('#q'), sort = $('#sort'), chips = $$('.chip'), empty = $('#empty'), cat = '';
+    var params = new URLSearchParams(location.search);
+    if (params.get('cat')) cat = params.get('cat');
+    chips.forEach(function (c) { c.setAttribute('aria-pressed', String((c.dataset.cat || '') === cat)); });
+    var apply = function () {
+      var term = norm(q.value.trim()), n = 0;
+      cards.forEach(function (c) {
+        var ok = (!cat || c.dataset.cat === cat) && (!term || c.dataset.text.indexOf(term) > -1);
+        c.hidden = !ok; if (ok) n++;
+      });
+      var asc = sort.value === 'old';
+      cards.slice().sort(function (a, b) { return asc ? a.dataset.date.localeCompare(b.dataset.date) : b.dataset.date.localeCompare(a.dataset.date); })
+        .forEach(function (c) { list.appendChild(c); });
+      empty.hidden = n > 0;
+    };
+    q.addEventListener('input', apply); sort.addEventListener('change', apply);
+    chips.forEach(function (c) { c.addEventListener('click', function () {
+      cat = c.dataset.cat || '';
+      chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+      apply();
+    }); });
+    apply();
+  }
+
+  // شريط التعليقات
+  var car = $('#carousel');
+  if (car) {
+    $$('[data-scroll]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        car.scrollBy({ left: Number(b.dataset.scroll) * (car.clientWidth * 0.8), behavior: 'smooth' });
+      });
+    });
+    // أضف التعليقات المقبولة حديثًا من الخادم (إن وُجد)
+    fetch('/api/comments').then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      if (!Array.isArray(rows)) return;
+      var have = $$('.cm', car).length;
+      rows.forEach(function (c) {
+        if (!c || !c.body || $('[data-id="' + c.id + '"]', car)) return;
+        var a = document.createElement('article'); a.className = 'cm'; a.dataset.id = c.id;
+        var p = document.createElement('p'); p.textContent = c.body;
+        var f = document.createElement('footer'), b = document.createElement('b'); b.textContent = c.name || 'مجهول';
+        f.appendChild(b);
+        if (c.title) { var t = document.createElement('a'); t.className = 'tag'; t.href = '/articles/' + encodeURIComponent(c.post) + '/'; t.textContent = 'على: ' + c.title; f.appendChild(t); }
+        a.appendChild(p); a.appendChild(f); car.insertBefore(a, car.firstChild);
+      });
+    }).catch(function () {});
+  }
+
+  // النماذج
+  function wire(form, url, okMsg) {
+    if (!form) return;
+    var st = $('.status', form), submit = $('button[type=submit]', form);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = {}; new FormData(form).forEach(function (v, k) { data[k] = v; });
+      submit.disabled = true; st.textContent = 'جارٍ الإرسال…';
+      fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (res.ok) { st.textContent = okMsg; form.reset(); }
+          else st.textContent = res.j.error || 'تعذّر الإرسال الآن، حاولي لاحقًا.';
+        })
+        .catch(function () { st.textContent = 'تعذّر الاتصال، حاولي لاحقًا.'; })
+        .then(function () { submit.disabled = false; });
+    });
+  }
+  $$('form[data-api=comments]').forEach(function (f) { wire(f, '/api/comments', 'وصل تعليقك، سيظهر بعد المراجعة. شكرًا لك.'); });
+  wire($('form[data-api=subscribe]'), '/api/subscribe', 'تم الاشتراك. شكرًا لك.');
+
+  // المشاركة
+  var copy = $('#copy-link');
+  if (copy) copy.addEventListener('click', function () {
+    var done = function () { copy.textContent = 'تم النسخ'; setTimeout(function () { copy.textContent = 'نسخ الرابط'; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done); else done();
+  });
+  var nat = $('#native-share');
+  if (nat) { if (navigator.share) { nat.hidden = false; nat.addEventListener('click', function () { navigator.share({ title: document.title, url: location.href }).catch(function () {}); }); } }
+})();

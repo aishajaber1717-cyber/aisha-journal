@@ -1,0 +1,18 @@
+{
+  "name": "عائشة",
+  "nameLatin": "AISHA",
+  "tagline": "عائشــًا أتبخر ..",
+  "blogName": "على السطر",
+  "siteUrl": "https://aisha-journal.pages.dev",
+  "email": "aishajaber1717@gmail.com",
+  "portfolio": "https://aisha-jabrah.github.io/",
+  "x": "https://x.com/ja_awash",
+  "xHandle": "@ja_awash",
+  "description": "مجلة رقمية شخصية: تأملات ويوميات ورسائل ونصوص بقلم عائشة.",
+  "categories": [
+    { "slug": "reflections", "name": "تأملات" },
+    { "slug": "diaries", "name": "يوميات" },
+    { "slug": "letters", "name": "رسائل" },
+    { "slug": "texts-readings", "name": "نصوص وقراءات" }
+  ]
+}
