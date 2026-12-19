@@ -2,8 +2,9 @@ name = "aisha-journal"
 compatibility_date = "2025-01-01"
 pages_build_output_dir = "dist"
 
-# قاعدة D1 للتعليقات والمشتركين. أنشئيها ثم ضعي المعرّف الحقيقي (انظري docs/DEPLOY.md).
-[[d1_databases]]
-binding = "DB"
-database_name = "aisha-journal"
-database_id = "REPLACE_WITH_REAL_ID"
+# قاعدة D1 للتعليقات والمشتركين: فعّلي هذا القسم بعد إنشاء القاعدة ووضع المعرّف الحقيقي (docs/DEPLOY.md).
+# لا تفعّليه بمعرّف وهمي، فالنشر يفشل.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "aisha-journal"
+# database_id = "ضعي-المعرّف-هنا"
