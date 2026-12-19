@@ -31,7 +31,7 @@ ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">\n<meta name="t
 <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="${esc(cfg.name)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/css/main.css">
 <script src="/assets/js/theme.js"></script>
 ${jsonld ? `<script type="application/ld+json">${jsonld}</script>` : ''}

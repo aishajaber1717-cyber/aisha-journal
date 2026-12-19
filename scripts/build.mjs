@@ -57,7 +57,7 @@ posts.forEach((p, i) => {
 
 const about = parseFrontmatter(readFileSync(R('content/pages/about.md'), 'utf8'));
 page('/about/', { title: about.data.title, desc: 'من أنا', nav: '/about/',
-  body: T.simple({ title: about.data.title, html: renderMarkdown(about.body.trim()), extra: '<p class="note">هذه الصفحة تنتظر نصًّا أوسع من عائشة.</p>' }) });
+  body: T.simple({ title: about.data.title, html: renderMarkdown(about.body.trim()) }) });
 page('/404.html', { title: 'غير موجودة', body: T.notFound(), noindex: true });
 
 // الخلاصة وخريطة الموقع وrobots
