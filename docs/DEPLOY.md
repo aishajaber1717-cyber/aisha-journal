@@ -19,3 +19,9 @@ npx wrangler d1 execute aisha-journal --remote --command "SELECT id,post,name,bo
 npx wrangler d1 execute aisha-journal --remote --command "UPDATE comments SET approved=1 WHERE id=3"
 ```
 المشتركون: `SELECT email FROM subscribers`. لا يوجد إرسال بريد تلقائي بعد؛ يلزم اختيار خدمة بريد.
+
+## اشتراك البريد (Buttondown)
+1. أنشئي حسابًا في buttondown.com (الخطة المجانية تتسع لـ100 مشترك حسب موقعهم).
+2. خذي مفتاح API من صفحة Settings → API.
+3. في Cloudflare: Workers & Pages → aisha-journal → Settings → Variables and Secrets → Add → النوع Secret، الاسم `BUTTONDOWN_API_KEY`، والقيمة المفتاح. ثم أعيدي نشر آخر Deployment.
+المشتركون وإرسال المقالات يُداران من لوحة Buttondown، لا من الموقع.
