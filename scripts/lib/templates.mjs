@@ -192,8 +192,9 @@ ${chk('edit', 'أفهم أن النص قد يُحرَّر لغويًا بغرض 
 ${chk('remove', 'أعلم أنني أستطيع طلب حذف نصي في أي وقت.')}
 ${chk('rights', 'حقوق النص تبقى لي، ولا يُعاد نشره في مكان آخر بدون إذني.')}
 </fieldset>
-<div><button class="btn" type="submit">افتحي رسالة البريد</button></div>
+<div><button class="btn" type="submit">جهّزي رسالتي</button></div>
 <p class="status" role="status" aria-live="polite"></p>
-<p class="note">هذا الزر يفتح رسالة جاهزة في تطبيق البريد عندك فيها إجاباتك. الصقي نصّك في الرسالة (أو أرفقيه) ثم أرسليها. لا يُرسل شيء من هنا مباشرة. إن لم تُفتح الرسالة، راسلي <a href="mailto:${cfg.email}">${cfg.email}</a> وأرفقي الإجابات.</p>
+<div class="next" id="write-next" hidden><p><strong>رسالتك جاهزة.</strong> اختاري طريقة الإرسال، ثم الصقي نصّك في الرسالة (أو أرفقيه) واضغطي إرسال. لا يصلنا شيء قبل أن ترسليها أنتِ.</p><div class="next-btns"><a class="btn" id="w-gmail" target="_blank" rel="noopener">افتحي Gmail</a><a class="btn alt" id="w-mailto">تطبيق البريد</a><button type="button" class="btn alt" id="w-copy">انسخي الإجابات</button></div></div>
+<p class="note">لا يُرسل شيء من هذه الصفحة مباشرة. إن لم تنجح الطرق أعلاه، راسلي <a href="mailto:${cfg.email}">${cfg.email}</a> وأرفقي الإجابات.</p>
 </form></div>`;
 }
