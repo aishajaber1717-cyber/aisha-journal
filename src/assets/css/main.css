@@ -216,8 +216,9 @@ textarea.fld{min-height:120px;resize:vertical}
 
 .write fieldset{border:1px solid var(--bd);border-radius:12px;padding:18px 20px;margin:0;display:grid;gap:14px}
 .write legend{padding:0 8px;font:600 15px var(--f-head);color:var(--fg)}
-.chk{display:flex;gap:12px;align-items:flex-start;cursor:pointer;color:var(--fg);font-size:14.5px;line-height:1.8}
+.chk{display:flex;gap:12px;align-items:flex-start;cursor:pointer;color:var(--fg);font-size:16.5px;line-height:1.9}
 .chk input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--burgundy)}
-.radios{display:flex;gap:20px;flex-wrap:wrap;font-size:14.5px;color:var(--fg)}
+.radios{display:flex;gap:20px;flex-wrap:wrap;font-size:16px;color:var(--fg)}
 .radios input{accent-color:var(--burgundy)}
 .write{max-width:640px;gap:18px}
+.write label:not(.chk){font-size:15px}

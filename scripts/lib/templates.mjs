@@ -6,6 +6,9 @@ const SUN = '<svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentC
 // أيقونة اخترعتها: كتاب مفتوح تحيط به نجوم تومض
 const BOOK = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g class="flt"><path class="bk" d="M32 24C26 20 17 20 10 22V47C17 45 26 45 32 49Z"/><path class="bk" d="M32 24C38 20 47 20 54 22V47C47 45 38 45 32 49Z"/><path d="M32 24V49"/><path d="M15 28C19 27 23 27.5 27 29M15 34C19 33 23 33.5 27 35" stroke-width="1.4"/><path d="M49 28C45 27 41 27.5 37 29M49 34C45 33 41 33.5 37 35" stroke-width="1.4"/></g><g class="stars"><g transform="translate(32 9)"><path class="tw" d="M0-7 2-2 7 0 2 2 0 7-2 2-7 0-2-2Z"/></g><g transform="translate(15 14)"><path class="tw d1" d="M0-5 1.4-1.4 5 0 1.4 1.4 0 5-1.4 1.4-5 0-1.4-1.4Z"/></g><g transform="translate(50 13)"><path class="tw d2" d="M0-5 1.4-1.4 5 0 1.4 1.4 0 5-1.4 1.4-5 0-1.4-1.4Z"/></g></g></svg>`;
 
+export let assetVersion = '1';
+export const setAssetVersion = (v) => { assetVersion = v; };
+
 export function layout({ cfg, title, desc, path, body, ogImage = '', type = 'website', jsonld = '', noindex = false, nav = '' }) {
   const url = cfg.siteUrl.replace(/\/$/, '') + path;
   const full = title ? `${title} | ${cfg.name}` : `${cfg.name} — ${cfg.tagline}`;
@@ -32,8 +35,8 @@ ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">\n<meta name="t
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/css/main.css">
-<script src="/assets/js/theme.js"></script>
+<link rel="stylesheet" href="/assets/css/main.css?v=${assetVersion}">
+<script src="/assets/js/theme.js?v=${assetVersion}"></script>
 ${jsonld ? `<script type="application/ld+json">${jsonld}</script>` : ''}
 </head>
 <body>
@@ -51,7 +54,7 @@ ${navItems.map(([h, t]) => `<a href="${h}"${nav === h ? ' aria-current="page"' :
 ${body}
 </main>
 <footer class="site-foot"><div class="wrap"><span>© ${new Date().getFullYear()} ${esc(cfg.name)}</span><span><a href="/categories/">التصنيفات</a> · <a href="/feed.xml">الخلاصة</a></span></div></footer>
-<script src="/assets/js/main.js" defer></script>
+<script src="/assets/js/main.js?v=${assetVersion}" defer></script>
 </body>
 </html>`;
 }
