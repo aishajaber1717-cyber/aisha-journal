@@ -1,6 +1,7 @@
 // مولّد الموقع: يقرأ content/ ويكتب dist/. بلا أي اعتمادات خارجية.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { renderMarkdown, parseFrontmatter, readingTime, normAr, esc } from './lib/markdown.mjs';
 import * as T from './lib/templates.mjs';
 
@@ -41,6 +42,8 @@ const byslug = Object.fromEntries(posts.map((p) => [p.slug, p]));
 const comments = existsSync(R('content/comments.json')) ? JSON.parse(readFileSync(R('content/comments.json'), 'utf8')) : [];
 for (const c of comments) if (!byslug[c.post]) throw new Error(`تعليق ${c.id} على مقال غير موجود: ${c.post}`);
 
+// رقم نسخة للأنماط والسكربتات يتغير بتغيّر محتواها، فلا يبقى المتصفح على نسخة قديمة
+T.setAssetVersion(createHash('md5').update(['css/main.css', 'js/main.js', 'js/theme.js'].map((f) => readFileSync(R('src/assets', f))).join('')).digest('hex').slice(0, 8));
 const page = (path, o) => write(path, T.layout({ cfg, path, ...o }));
 
 page('/', { body: T.home({ cfg, posts: own, guests, allPosts: posts, comments, byslug }), nav: '/',
