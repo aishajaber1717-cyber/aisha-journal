@@ -2,9 +2,8 @@ name = "aisha-journal"
 compatibility_date = "2025-01-01"
 pages_build_output_dir = "dist"
 
-# قاعدة D1 للتعليقات والمشتركين: فعّلي هذا القسم بعد إنشاء القاعدة ووضع المعرّف الحقيقي (docs/DEPLOY.md).
-# لا تفعّليه بمعرّف وهمي، فالنشر يفشل.
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "aisha-journal"
-# database_id = "ضعي-المعرّف-هنا"
+# قاعدة D1 للتعليقات (الجدول comments أُنشئ يدويًا من لوحة Cloudflare).
+[[d1_databases]]
+binding = "DB"
+database_name = "aisha-journal"
+database_id = "a9909169-c4ba-496e-8d49-c5c2d09c0cbd"
