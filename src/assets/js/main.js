@@ -106,6 +106,25 @@
   $$('form[data-api=comments]').forEach(function (f) { wire(f, '/api/comments', 'وصل تعليقك، سيظهر بعد المراجعة. شكرًا لك.'); });
   wire($('form[data-api=subscribe]'), '/api/subscribe', 'تم الاشتراك. شكرًا لك.');
 
+  // نموذج «اكتب معنا»: يبني رسالة بريد جاهزة (لا يُرسل شيء من الموقع)
+  var wf = $('#write-form');
+  if (wf) wf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var st = $('.status', wf), f = new FormData(wf);
+    if (!f.get('name') || !f.get('title') || !f.get('own') || !f.get('publish') || !f.get('edit') || !f.get('remove') || !f.get('rights')) {
+      st.textContent = 'أكملي الاسم والعنوان ووافقي على كل البنود أولًا.'; return;
+    }
+    var body = ['أرغب في المشاركة في «مساحة الأصدقاء».', '',
+      'الاسم: ' + f.get('name') + ' (' + f.get('nameType') + ')',
+      'رابط الحساب: ' + (f.get('link') || 'لا يوجد'),
+      'عنوان النص: ' + f.get('title'), 'نوعه: ' + f.get('kind'), '',
+      'أقرّ بأن:', '- النص من كتابتي.', '- أوافق على نشره في مساحة الأصدقاء بالاسم أعلاه.',
+      '- قد يُحرَّر النص وسأوافق على النسخة المحرّرة قبل النشر.', '- يمكنني طلب حذفه في أي وقت.', '- الحقوق تبقى لي.', '',
+      'النص:', '(الصقي نصك هنا أو أرفقيه)'].join('\n');
+    st.textContent = 'تفتح رسالة البريد الآن، الصقي نصك فيها وأرسليها.';
+    location.href = 'mailto:' + wf.dataset.email + '?subject=' + encodeURIComponent('مساحة الأصدقاء: ' + f.get('title')) + '&body=' + encodeURIComponent(body);
+  });
+
   // المشاركة
   var copy = $('#copy-link');
   if (copy) copy.addEventListener('click', function () {

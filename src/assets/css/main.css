@@ -213,3 +213,11 @@ textarea.fld{min-height:120px;resize:vertical}
 .cm-toggle>div{margin-top:18px}
 [data-theme=light] .orbit::before{border-color:var(--fg2);opacity:.55}
 [data-theme=light] .orbit.o2::after{background:var(--fg2)}
+
+.write fieldset{border:1px solid var(--bd);border-radius:12px;padding:18px 20px;margin:0;display:grid;gap:14px}
+.write legend{padding:0 8px;font:600 15px var(--f-head);color:var(--fg)}
+.chk{display:flex;gap:12px;align-items:flex-start;cursor:pointer;color:var(--fg);font-size:14.5px;line-height:1.8}
+.chk input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--burgundy)}
+.radios{display:flex;gap:20px;flex-wrap:wrap;font-size:14.5px;color:var(--fg)}
+.radios input{accent-color:var(--burgundy)}
+.write{max-width:640px;gap:18px}
