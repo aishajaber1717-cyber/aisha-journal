@@ -23,31 +23,36 @@ const write = (path, html) => {
 // المقالات
 const posts = readdirSync(R('content/posts')).filter((f) => f.endsWith('.md')).map((f) => {
   const { data, body } = parseFrontmatter(readFileSync(R('content/posts', f), 'utf8'));
-  for (const k of ['title', 'slug', 'date', 'category']) if (!data[k]) throw new Error(`${f}: الحقل ${k} مفقود`);
-  if (!catName[data.category]) throw new Error(`${f}: تصنيف غير معروف ${data.category}`);
+  const guest = data.type === 'guest';
+  for (const k of ['title', 'slug', 'date']) if (!data[k]) throw new Error(`${f}: الحقل ${k} مفقود`);
+  if (guest) { if (!data.author) throw new Error(`${f}: مقال مساحة الأصدقاء يحتاج حقل author`); data.category = 'friends'; }
+  else { if (!data.category) throw new Error(`${f}: الحقل category مفقود`); if (!catName[data.category]) throw new Error(`${f}: تصنيف غير معروف ${data.category}`); }
   let md = body.trim();
   // إن بدأ المتن بنفس صورة الغلاف فاعرضها غلافًا فقط
   if (data.image) { const first = md.split(/\n{2,}/)[0]; if (first.trim() === `![](${data.image})`) md = md.split(/\n{2,}/).slice(1).join('\n\n'); }
   return {
     ...data, md, html: renderMarkdown(md), reading: readingTime(md),
-    dateText: fmt.format(new Date(data.date)), categoryName: catName[data.category],
-    search: normAr(`${data.title} ${data.excerpt || ''} ${catName[data.category]}`),
+    dateText: fmt.format(new Date(data.date)), guest, categoryName: guest ? 'مساحة الأصدقاء' : catName[data.category],
+    search: normAr(`${data.title} ${data.excerpt || ''} ${data.author || ''} ${guest ? 'مساحة الأصدقاء' : catName[data.category]}`),
   };
 }).sort((a, b) => b.date.localeCompare(a.date));
+const own = posts.filter((p) => !p.guest), guests = posts.filter((p) => p.guest);
 const byslug = Object.fromEntries(posts.map((p) => [p.slug, p]));
 const comments = existsSync(R('content/comments.json')) ? JSON.parse(readFileSync(R('content/comments.json'), 'utf8')) : [];
 for (const c of comments) if (!byslug[c.post]) throw new Error(`تعليق ${c.id} على مقال غير موجود: ${c.post}`);
 
 const page = (path, o) => write(path, T.layout({ cfg, path, ...o }));
 
-page('/', { body: T.home({ cfg, posts, comments, byslug }), nav: '/',
+page('/', { body: T.home({ cfg, posts: own, guests, allPosts: posts, comments, byslug }), nav: '/',
   jsonld: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.name, url: base, inLanguage: 'ar' }) });
 page('/articles/', { title: 'المقالات', desc: 'كل مقالات عائشة، مع بحث وتصفية.', body: T.archive({ cfg, posts }), nav: '/articles/' });
-page('/categories/', { title: 'التصنيفات', desc: 'مقالات عائشة مرتبة بحسب التصنيف.', body: T.categories({ cfg, posts }), nav: '/categories/' });
+page('/friends/', { title: 'مساحة الأصدقاء', desc: 'نصوص كتبها أصدقاء المجلة.', body: T.friends({ guests }), nav: '/friends/' });
+page('/write/', { title: 'اكتب معنا', desc: 'شاركينا نصك في مساحة الأصدقاء.', body: T.write({ cfg }), nav: '/write/' });
+page('/categories/', { title: 'التصنيفات', desc: 'مقالات عائشة مرتبة بحسب التصنيف.', body: T.categories({ cfg, posts: own }), nav: '/categories/' });
 
 posts.forEach((p, i) => {
   const related = [...posts.filter((x) => x.slug !== p.slug && x.category === p.category), ...posts.filter((x) => x.slug !== p.slug && x.category !== p.category)].slice(0, 2);
-  const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, datePublished: p.date, inLanguage: 'ar', author: { '@type': 'Person', name: cfg.name }, mainEntityOfPage: `${base}/articles/${p.slug}/`, ...(p.image ? { image: p.image } : {}) };
+  const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, datePublished: p.date, inLanguage: 'ar', author: { '@type': 'Person', name: p.guest ? p.author : cfg.name }, mainEntityOfPage: `${base}/articles/${p.slug}/`, ...(p.image ? { image: p.image } : {}) };
   page(`/articles/${p.slug}/`, {
     title: p.title, desc: p.excerpt, type: 'article', ogImage: p.image, nav: '/articles/',
     jsonld: JSON.stringify(ld).replace(/</g, '\\u003c'),
@@ -66,7 +71,7 @@ write('/feed.xml', `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ar"><title>${esc(cfg.name)}</title><id>${base}/</id><link href="${base}/"/><link rel="self" href="${base}/feed.xml"/><updated>${iso(posts[0].date)}</updated>
 ${posts.map((p) => `<entry><title>${esc(p.title)}</title><id>${base}/articles/${p.slug}/</id><link href="${base}/articles/${p.slug}/"/><updated>${iso(p.date)}</updated><summary>${esc(p.excerpt || '')}</summary></entry>`).join('\n')}
 </feed>`);
-const urls = ['/', '/articles/', '/categories/', '/about/', ...posts.map((p) => `/articles/${p.slug}/`)];
+const urls = ['/', '/articles/', '/friends/', '/write/', '/categories/', '/about/', ...posts.map((p) => `/articles/${p.slug}/`)];
 write('/sitemap.xml', `<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${base}${u}</loc></url>`).join('\n')}\n</urlset>`);
 write('/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
 
