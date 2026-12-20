@@ -222,3 +222,8 @@ textarea.fld{min-height:120px;resize:vertical}
 .radios input{accent-color:var(--burgundy)}
 .write{max-width:640px;gap:18px}
 .write label:not(.chk){font-size:15px}
+
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn.alt{background:transparent;color:var(--fg);border-color:var(--bd)}
+.next{border:1px solid var(--ring);border-radius:12px;padding:18px 20px;display:grid;gap:14px;font-size:16px}
+.next-btns{display:flex;gap:10px;flex-wrap:wrap}

@@ -106,13 +106,13 @@
   $$('form[data-api=comments]').forEach(function (f) { wire(f, '/api/comments', 'وصل تعليقك، سيظهر بعد المراجعة. شكرًا لك.'); });
   wire($('form[data-api=subscribe]'), '/api/subscribe', 'تم الاشتراك. شكرًا لك.');
 
-  // نموذج «اكتب معنا»: يبني رسالة بريد جاهزة (لا يُرسل شيء من الموقع)
+  // نموذج «اكتب معنا»: يجهّز الرسالة ويعرض طرق إرسالها (لا يُرسل شيء من الموقع)
   var wf = $('#write-form');
   if (wf) wf.addEventListener('submit', function (e) {
     e.preventDefault();
-    var st = $('.status', wf), f = new FormData(wf);
+    var st = $('.status', wf), nx = $('#write-next'), f = new FormData(wf);
     if (!f.get('name') || !f.get('title') || !f.get('own') || !f.get('publish') || !f.get('edit') || !f.get('remove') || !f.get('rights')) {
-      st.textContent = 'أكملي الاسم والعنوان ووافقي على كل البنود أولًا.'; return;
+      st.textContent = 'أكملي الاسم والعنوان ووافقي على كل البنود أولًا.'; nx.hidden = true; return;
     }
     var body = ['أرغب في المشاركة في «مساحة الأصدقاء».', '',
       'الاسم: ' + f.get('name') + ' (' + f.get('nameType') + ')',
@@ -121,8 +121,16 @@
       'أقرّ بأن:', '- النص من كتابتي.', '- أوافق على نشره في مساحة الأصدقاء بالاسم أعلاه.',
       '- قد يُحرَّر النص لغويًا بغرض التأكد، وسأطّلع على النسخة المحرّرة وأوافق عليها قبل النشر.', '- يمكنني طلب حذفه في أي وقت.', '- الحقوق تبقى لي.', '',
       'النص:', '(الصقي نصك هنا أو أرفقيه)'].join('\n');
-    st.textContent = 'تفتح رسالة البريد الآن، الصقي نصك فيها وأرسليها.';
-    location.href = 'mailto:' + wf.dataset.email + '?subject=' + encodeURIComponent('مساحة الأصدقاء: ' + f.get('title')) + '&body=' + encodeURIComponent(body);
+    var to = wf.dataset.email, su = 'مساحة الأصدقاء: ' + f.get('title');
+    $('#w-gmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(body);
+    $('#w-mailto').href = 'mailto:' + to + '?subject=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(body);
+    var cp = $('#w-copy');
+    cp.onclick = function () {
+      var full = 'إلى: ' + to + '\nالموضوع: ' + su + '\n\n' + body, done = function () { cp.textContent = 'تم النسخ ✓'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(full).then(done, done); else done();
+    };
+    st.textContent = '';
+    nx.hidden = false; nx.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   // المشاركة
