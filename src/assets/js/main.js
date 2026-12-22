@@ -61,32 +61,34 @@
     apply();
   }
 
-  // شريط التعليقات
-  var car = $('#carousel');
-  if (car) {
-    $$('[data-scroll]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        car.scrollBy({ left: Number(b.dataset.scroll) * (car.clientWidth * 0.8), behavior: 'smooth' });
-      });
-    });
-    // أضف التعليقات المقبولة حديثًا من الخادم (إن وُجد)
-    fetch('/api/comments').then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+  // التعليقات: تُحمَّل الجديدة من الخادم وتُضاف أمام القديمة
+  var car = $('#carousel'), pc = $('#post-comments');
+  var titles = {};
+  try { titles = JSON.parse((car && car.dataset.posts) || '{}'); } catch (e) {}
+  $$('[data-scroll]').forEach(function (b) {
+    b.addEventListener('click', function () { if (car) car.scrollBy({ left: Number(b.dataset.scroll) * (car.clientWidth * 0.8), behavior: 'smooth' }); });
+  });
+  function loadComments() {
+    if (!car) return;
+    var q = pc ? '?post=' + encodeURIComponent(pc.dataset.post) : '';
+    fetch('/api/comments' + q).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
       if (!Array.isArray(rows)) return;
-      var have = $$('.cm', car).length;
-      rows.forEach(function (c) {
+      rows.slice().reverse().forEach(function (c) {
         if (!c || !c.body || $('[data-id="' + c.id + '"]', car)) return;
         var a = document.createElement('article'); a.className = 'cm'; a.dataset.id = c.id;
         var p = document.createElement('p'); p.textContent = c.body;
         var f = document.createElement('footer'), b = document.createElement('b'); b.textContent = c.name || 'مجهول';
         f.appendChild(b);
-        if (c.title) { var t = document.createElement('a'); t.className = 'tag'; t.href = '/articles/' + encodeURIComponent(c.post) + '/'; t.textContent = 'على: ' + c.title; f.appendChild(t); }
+        if (!pc && titles[c.post]) { var t = document.createElement('a'); t.className = 'tag'; t.href = '/articles/' + encodeURIComponent(c.post) + '/'; t.textContent = 'على: ' + titles[c.post]; f.appendChild(t); }
         a.appendChild(p); a.appendChild(f); car.insertBefore(a, car.firstChild);
+        if (pc) pc.hidden = false;
       });
     }).catch(function () {});
   }
+  loadComments();
 
   // النماذج
-  function wire(form, url, okMsg) {
+  function wire(form, url, okMsg, after) {
     if (!form) return;
     var st = $('.status', form), submit = $('button[type=submit]', form);
     form.addEventListener('submit', function (e) {
@@ -96,14 +98,14 @@
       fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (res) {
-          if (res.ok) { st.textContent = okMsg; form.reset(); }
+          if (res.ok) { st.textContent = okMsg; form.reset(); if (after) after(); }
           else st.textContent = res.j.error || 'تعذّر الإرسال الآن، حاولي لاحقًا.';
         })
         .catch(function () { st.textContent = 'تعذّر الاتصال، حاولي لاحقًا.'; })
         .then(function () { submit.disabled = false; });
     });
   }
-  $$('form[data-api=comments]').forEach(function (f) { wire(f, '/api/comments', 'وصل تعليقك، سيظهر بعد المراجعة. شكرًا لك.'); });
+  $$('form[data-api=comments]').forEach(function (f) { wire(f, '/api/comments', 'تم نشر تعليقك. شكرًا لك.', loadComments); });
   wire($('form[data-api=subscribe]'), '/api/subscribe', 'تم الاشتراك. شكرًا لك.');
 
   // نموذج «اكتب معنا»: يجهّز الرسالة ويعرض طرق إرسالها (لا يُرسل شيء من الموقع)

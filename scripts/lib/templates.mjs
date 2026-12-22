@@ -108,7 +108,7 @@ ${guests.length ? `<section aria-labelledby="h-friends"><h2 class="sec-title rv"
 <div class="cats">${cats.map((c) => `<a class="cat rv" href="/articles/?cat=${c.slug}"><strong>${esc(c.name)}</strong><span>${c.n} ${c.n === 1 ? 'مقال' : c.n === 2 ? 'مقالان' : c.n <= 10 ? 'مقالات' : 'مقالًا'}</span></a>`).join('\n')}</div></section>
 
 <section aria-labelledby="h-cm"><h2 class="sec-title rv" id="h-cm">تعليقاتكم</h2>
-<div class="carousel" id="carousel" tabindex="0" aria-label="تعليقات القراء">${cms.map((c) => comment(c, byslug[c.post])).join('\n')}</div>
+<div class="carousel" id="carousel" tabindex="0" aria-label="تعليقات القراء" data-posts="${esc(JSON.stringify(Object.fromEntries(posts.map((p) => [p.slug, p.title]))))}">${cms.map((c) => comment(c, byslug[c.post])).join('\n')}</div>
 <div class="carousel-nav"><button class="circle-btn" type="button" data-scroll="1" aria-label="السابق">→</button><button class="circle-btn" type="button" data-scroll="-1" aria-label="التالي">←</button></div>
 <details class="rv cm-toggle"><summary class="btn">اكتبي تعليقًا</summary><div>${commentForm(posts)}</div></details></section>
 
@@ -153,7 +153,7 @@ export function article({ cfg, p, prev, next, related, comments, posts }) {
 <div class="share"><span>شاركي:</span><a href="https://x.com/intent/post?text=${t}&url=${url}" rel="noopener">X</a><a href="https://wa.me/?text=${t}%20${url}" rel="noopener">واتساب</a><a href="https://t.me/share/url?url=${url}&text=${t}" rel="noopener">تيليجرام</a><button type="button" id="copy-link">نسخ الرابط</button><button type="button" id="native-share" hidden>مشاركة</button></div>
 <nav class="pn" aria-label="المقالات المجاورة">${next ? `<a class="nx" href="/articles/${next.slug}/"><small>→ الأحدث</small><span>${esc(next.title)}</span></a>` : '<span></span>'}${prev ? `<a class="pv" href="/articles/${prev.slug}/"><small>الأقدم ←</small><span>${esc(prev.title)}</span></a>` : '<span></span>'}</nav>
 </article></div>
-${comments.length ? `<div class="wrap"><section><h2 class="sec-title">تعليقات على هذا المقال</h2><div class="carousel">${comments.map((c) => comment(c)).join('')}</div></section></div>` : ''}
+<div class="wrap"><section id="post-comments" data-post="${p.slug}"${comments.length ? '' : ' hidden'}><h2 class="sec-title">تعليقات على هذا المقال</h2><div class="carousel" id="carousel">${comments.map((c) => comment(c)).join('')}</div></section></div>
 <div class="wrap"><section><h2 class="sec-title">اكتبي تعليقًا</h2>${commentForm(posts, p.slug)}</section>
 <section><h2 class="sec-title">قد يعجبك أيضًا</h2><div class="cards">${related.map((r) => card(r)).join('\n')}</div></section></div>`;
 }

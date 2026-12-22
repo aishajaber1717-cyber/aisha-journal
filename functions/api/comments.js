@@ -1,5 +1,5 @@
 // GET  /api/comments[?post=slug]  → التعليقات المقبولة فقط
-// POST /api/comments              → يحفظ تعليقًا بانتظار المراجعة (approved = 0)
+// POST /api/comments              → يحفظ التعليق وينشره فورًا (approved = 1) مع حماية من الإغراق والروابط
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const SLUG = /^[a-z0-9-]{1,80}$/;
 
@@ -21,7 +21,10 @@ export async function onRequestPost({ env, request }) {
   const post = String(d.post || ''), body = String(d.body || '').trim(), name = String(d.name || '').trim().slice(0, 60) || 'مجهول';
   if (!SLUG.test(post)) return json({ error: 'اختاري مقالًا.' }, 400);
   if (body.length < 2 || body.length > 1200) return json({ error: 'اكتبي تعليقًا بين حرفين و1200 حرف.' }, 400);
-  if ((body.match(/https?:\/\//g) || []).length > 1) return json({ error: 'عدد الروابط كبير.' }, 400);
-  await env.DB.prepare('INSERT INTO comments (post, name, body) VALUES (?, ?, ?)').bind(post, name, body).run();
+  if (/https?:\/\/|www\.|\.(com|net|org|ru|xyz|top|info|sa)\b/i.test(body + ' ' + name)) return json({ error: 'لا نقبل الروابط في التعليقات.' }, 400);
+  // حماية من الإغراق: حدّ أقصى للتعليقات في الدقيقة والساعة على مستوى الموقع كله
+  const lim = await env.DB.prepare("SELECT SUM(created_at > datetime('now','-1 minute')) AS m, COUNT(*) AS h FROM comments WHERE created_at > datetime('now','-1 hour')").first();
+  if ((lim && lim.m || 0) >= 5 || (lim && lim.h || 0) >= 40) return json({ error: 'تعليقات كثيرة الآن، جرّبي بعد قليل.' }, 429);
+  await env.DB.prepare('INSERT INTO comments (post, name, body, approved) VALUES (?, ?, ?, 1)').bind(post, name, body).run();
   return json({ ok: true }, 201);
 }
